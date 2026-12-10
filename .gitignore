@@ -1,0 +1,24 @@
+# Windows / Office clutter
+desktop.ini
+Thumbs.db
+~$*
+
+# Dependencies and builds (for when code is added)
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+
+# Secrets and local config — never commit these
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+
+# Editors and logs
+.vscode/
+.idea/
+*.log
+.DS_Store
