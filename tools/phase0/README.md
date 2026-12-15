@@ -24,4 +24,4 @@ python engine.py                # print expected rankings for every opportunity
 python build_all.py             # rebuild the documents into ./out
 ```
 
-If HR changes a weight or a rule, change `config.py`, re-run both commands, and check the new rankings before replacing the files in `Phase 0/`.
+If HR changes a weight or a rule, change `config.py`, re-run both commands, and check the new rankings before replacing the files in `docs/Phase 0/`.
