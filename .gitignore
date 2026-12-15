@@ -28,3 +28,4 @@ __pycache__/
 *.pyc
 .venv/
 tools/phase0/out/
+tools/wireframes/out/

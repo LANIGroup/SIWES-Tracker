@@ -1,7 +1,7 @@
 """Rebuild all seven Phase 0 Word documents.
 
 Usage (from this folder):  python build_all.py [output_folder]
-Default output folder: ./out  (never overwrites the signed-off copies in "Phase 0/")
+Default output folder: ./out  (never overwrites the signed-off copies in "docs/Phase 0/")
 """
 import os
 import sys

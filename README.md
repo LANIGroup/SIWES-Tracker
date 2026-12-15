@@ -4,12 +4,13 @@ A platform that matches SIWES students to placement opportunities using a clear,
 
 ## What's in this repo
 
-| Path            | What it is                                                                                                                           |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/`          | The web app (React + TypeScript). See "Code layout" below                                                                            |
-| `supabase/`     | Database migrations and server functions (filled in from the next pull requests)                                                     |
-| `docs/`         | BRD, technical architecture, workplan, and `Phase 0/` documents. **Start with `docs/Phase 0/00 Start Here - Phase 0 Overview.docx`** |
-| `tools/phase0/` | Scripts behind the Phase 0 documents and the expected test rankings                                                                  |
+| Path                | What it is                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/`              | The web app (React + TypeScript). See "Code layout" below                                                                            |
+| `supabase/`         | Database migrations and server functions (filled in from the next pull requests)                                                     |
+| `docs/`             | BRD, technical architecture, workplan, and `Phase 0/` documents. **Start with `docs/Phase 0/00 Start Here - Phase 0 Overview.docx`** |
+| `tools/phase0/`     | Scripts behind the Phase 0 documents and the expected test rankings                                                                  |
+| `tools/wireframes/` | Script that builds the Phase 1 wireframe screens                                                                                     |
 
 Phase 1 wireframes are on a shared design canvas (link available from the team).
 
