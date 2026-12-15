@@ -22,3 +22,9 @@ supabase/.branches/
 .idea/
 *.log
 .DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+tools/phase0/out/
