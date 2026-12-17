@@ -18,17 +18,31 @@
 "title": "1. Student – consent",
 "expand": "fill"
 },
-"StudentProfile.dc.html": {
+"MainPhone.dc.html": {
 "x": 1360,
+"y": 0,
+"w": 390,
+"h": 1520,
+"title": "1b. Consent on a phone"
+},
+"StudentProfile.dc.html": {
+"x": 1830,
 "y": 0,
 "w": 1280,
 "h": 1480,
 "title": "2. Student – profile and checklist",
 "expand": "fill"
 },
+"ProfilePhone.dc.html": {
+"x": 3190,
+"y": 0,
+"w": 390,
+"h": 1900,
+"title": "2b. Profile on a phone"
+},
 "EmployerOpportunity.dc.html": {
 "x": 0,
-"y": 1880,
+"y": 2300,
 "w": 1280,
 "h": 1740,
 "title": "3. Employer – placement editor",
@@ -37,7 +51,7 @@
 },
 "RankedCandidates.dc.html": {
 "x": 1360,
-"y": 1880,
+"y": 2300,
 "w": 1280,
 "h": 1560,
 "title": "4. Employer – ranked candidates",
@@ -45,14 +59,21 @@
 },
 "RankedMobile.dc.html": {
 "x": 2720,
-"y": 1880,
+"y": 2300,
 "w": 390,
-"h": 1520,
+"h": 1000,
 "title": "4b. Ranked candidates on a phone"
+},
+"RankedSheet.dc.html": {
+"x": 3190,
+"y": 2300,
+"w": 390,
+"h": 1060,
+"title": "4c. 'See why' as a bottom sheet"
 },
 "AdminSettings.dc.html": {
 "x": 0,
-"y": 4020,
+"y": 4740,
 "w": 1280,
 "h": 1380,
 "title": "5. Admin – matching settings",
@@ -61,10 +82,13 @@
 },
 "order": [
 "Main.dc.html",
+"MainPhone.dc.html",
 "StudentProfile.dc.html",
+"ProfilePhone.dc.html",
 "EmployerOpportunity.dc.html",
 "RankedCandidates.dc.html",
 "RankedMobile.dc.html",
+"RankedSheet.dc.html",
 "AdminSettings.dc.html"
 ],
 "notes": {
@@ -73,56 +97,63 @@
 "y": -300,
 "text": "Student journey",
 "kind": "title1",
-"maxW": 2640
+"maxW": 3580
 },
 "t_employer": {
 "x": 0,
-"y": 1580,
+"y": 2000,
 "text": "Employer journey",
 "kind": "title1",
-"maxW": 3110
+"maxW": 3580
 },
 "t_admin": {
 "x": 0,
-"y": 3720,
+"y": 4440,
 "text": "Admin",
 "kind": "title1",
 "maxW": 1280
 },
 "n_about": {
-"x": 2720,
+"x": 3660,
 "y": 0,
 "w": 360,
 "text": "Phase 1 wireframes (BRD deliverable 5), restyled to follow UNVIBE.md (in the repo). Fonts: Alegreya Sans and Alegreya, chosen because they show Yoruba and Igbo names (ẹ ọ ṣ) and ₦ in one face. Accent: deep green #0B6B4F, used only for the main action. Rules behind each screen come from the Phase 0 documents.",
 "fill": "blue"
 },
 "n_laws": {
-"x": 2720,
-"y": 300,
+"x": 3660,
+"y": 340,
 "w": 360,
-"text": "Design rules used (UNVIBE.md): no eyebrow labels, pills, gradients, shadows or thick side borders. Cool palette, every text pair passes WCAG AA (calculated). Green only on the one main action; status shown with icon and words, never colour alone. Three corner sizes. Tap targets 48px. Stat cards replaced by one plain sentence. Familiar navigation, one task per step, groups of seven or fewer.",
+"text": "Design rules (UNVIBE.md) with iOS-style structure on solid surfaces, no glass: large titles, grouped inset lists, a bottom tab bar on phones, bottom sheets for quick detail, segmented controls, switches for on/off choices. No eyebrow labels, pills, gradients or shadows. Every text pair passes WCAG AA. Green only on the one main action; status shown with icon and words. Tap targets at least 48px.",
 "fill": "purple"
 },
 "n_consent": {
-"x": 2720,
-"y": 760,
+"x": 3660,
+"y": 820,
 "w": 360,
 "text": "Screen 1: Agree only works once both required boxes (matching, 18+) are ticked. 'Not now' processes no data. Wording from document 06.",
 "fill": "orange"
 },
 "n_editor": {
 "x": 1360,
-"y": 3520,
+"y": 3940,
 "w": 560,
 "text": "Screen 3 is interactive: drag the sliders and the total updates. Continue is blocked unless the total is exactly 100%. Each part 0–40%.",
 "fill": "orange"
 },
 "n_ranked": {
 "x": 1960,
-"y": 3520,
+"y": 3940,
 "w": 560,
-"text": "Screen 4: the table becomes cards on a phone (4b). Left-out students appear only as counts. Contact details and documents unlock after shortlisting. The hand-drawn green underline is the one highlight idea: it marks the rule that decided a result (here, the tie-break).",
+"text": "Screen 4: on a phone the table becomes a grouped list (4b), and 'See why' opens as a bottom sheet (4c). Left-out students appear only as counts. Contact details and documents unlock after shortlisting. The hand-drawn green underline is the one highlight idea: it marks the rule that decided a result.",
 "fill": "orange"
+},
+"n_ios": {
+"x": 2720,
+"y": 3440,
+"w": 860,
+"fill": "teal",
+"text": "Phone behaviour (not drawable in a still frame): the large title shrinks into the top bar when the list scrolls. The bottom tab bar stays fixed. Tapping a candidate slides up the 'See why' sheet (4c); drag down or tap Done to close. Motion 250ms, eased, and removed when the phone asks for reduced motion."
 }
 },
 "designSystems": []

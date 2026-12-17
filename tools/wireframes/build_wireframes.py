@@ -1,4 +1,4 @@
-"""Build the six Phase 1 wireframe screens (they follow UNVIBE.md), plus plain preview pages.
+"""Build the Phase 1 wireframe screens (UNVIBE.md style, iOS-style structure), plus plain preview pages.
 
 Usage (Python 3.12 or newer, no packages needed):
     python build_wireframes.py [output_folder]      default: ./out
@@ -63,6 +63,32 @@ a{{color:{FG};text-underline-offset:4px}} a:hover{{color:{ACC}}}
 .check input{{width:22px;height:22px;margin:2px 0 0;accent-color:{FG};flex:none}}
 input[type=range]{{width:100%;accent-color:{FG};height:32px;margin:0}}
 .field{{font:inherit;min-height:48px;border:1px solid {STRONG};border-radius:10px;padding:0 12px;background:{SURF};color:{FG};width:88px;text-align:right;font-variant-numeric:tabular-nums}}
+/* iOS-style structure, solid surfaces (no glass). Grouped inset list: white panel, rows split by
+   inset hairlines that start at the text edge, the way a ledger rules its lines. */
+.gh{{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:18px;font-weight:700;letter-spacing:0;margin:0 0 8px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}}
+.gh a{{font-weight:700;font-size:16px}}
+.group{{background:{SURF};border:1px solid {LINE};border-radius:16px;overflow:hidden}}
+.row{{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:12px 20px;position:relative;text-decoration:none;color:{FG}}}
+.row+.row::before{{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:{LINE}}}
+a.row:hover{{background:{BG};color:{FG}}}
+.row .val{{color:{MUTED};text-align:right}}
+.row .main{{min-width:0;flex:1 1 auto}}
+.chev{{flex:none;width:18px;height:18px}}
+.switch{{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:16px;background:{STRONG};position:relative;margin:0;cursor:pointer;transition:background-color .2s ease-out}}
+.switch::after{{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:13px;background:#FFFFFF;transition:transform .2s ease-out}}
+.switch:checked{{background:{FG}}} .switch:checked::after{{transform:translateX(20px)}}
+.phone{{width:390px;display:flex;flex-direction:column;background:{BG};position:relative;overflow:hidden}}
+.navbar{{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 8px}}
+.navbar a,.navbar button{{display:inline-flex;align-items:center;gap:2px;min-height:48px;min-width:48px;padding:0 8px;font:inherit;font-weight:700;color:{FG};background:none;border:0;text-decoration:none;cursor:pointer}}
+.ltitle{{padding:4px 20px 16px}} .ltitle h1{{font-size:36px}}
+.tabbar{{margin-top:auto;background:{SURF};display:grid;padding:4px 4px 20px}}
+.tabbar a{{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;font-size:14px;color:{MUTED};text-decoration:none}}
+.tabbar a[aria-current]{{color:{FG};font-weight:700}}
+.tabbar svg{{width:26px;height:26px}}
+.dock{{background:{SURF};padding:16px 20px 28px;display:flex;flex-direction:column;gap:4px}}
+.scrim{{position:absolute;inset:0;background:rgba(20,33,43,.48)}}
+.sheet{{position:absolute;left:0;right:0;bottom:0;top:64px;background:{BG};border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden}}
+.grabber{{width:40px;height:5px;border-radius:3px;background:{STRONG};margin:8px auto 0}}
 @media (prefers-reduced-motion: reduce){{*{{transition:none!important}}}}
 """
 
@@ -71,6 +97,40 @@ FONTS = '<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&
 I_CHECK = f'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="{FG}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>'
 I_OPEN = f'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="{STRONG}" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>'
 I_ALERT = f'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="{DANGER}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>'
+I_CHEV = f'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="{STRONG}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
+I_BACK = f'<svg class="chev" style="width:22px;height:22px" viewBox="0 0 24 24" fill="none" stroke="{FG}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+I_PLUS = f'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="{FG}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+
+# One icon family for the tab bars: 24px grid, 2px stroke, rounded ends.
+_T = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{}</svg>'
+TAB_ICONS = {
+    "home": _T.format('<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>'),
+    "person": _T.format('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>'),
+    "case": _T.format('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>'),
+    "list": _T.format('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
+    "org": _T.format('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/>'),
+    "gear": _T.format('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
+}
+
+
+def tabbar(tabs, current):
+    """iOS-style bottom tab bar: icon over a label, current tab in ink and bold (the accent stays for actions)."""
+    items = "".join(
+        f'<a href="#{n.lower().replace(" ", "-")}"{" aria-current=\"page\"" if n == current else ""}>{TAB_ICONS[i]}{n}</a>'
+        for n, i in tabs)
+    return f'<nav class="tabbar" aria-label="Main" style="grid-template-columns:repeat({len(tabs)},1fr)">{items}</nav>'
+
+
+def group(title, rows, action=""):
+    """A titled grouped inset list. rows are ready-made .row elements."""
+    head = f'<h2 class="gh"><span>{title}</span>{action}</h2>' if title else ""
+    return f'<section>{head}<div class="group">{"".join(rows)}</div></section>'
+
+
+def kv(label, value, href=None):
+    tag, attr = ("a", f' href="{href}"') if href else ("div", "")
+    chev = I_CHEV if href else ""
+    return f'<{tag} class="row"{attr}><span>{label}</span><span style="display:flex;align-items:center;gap:8px"><span class="val nums">{value}</span>{chev}</span></{tag}>'
 
 
 def header(nav, current, who, brand_extra=""):
@@ -160,29 +220,53 @@ main_body = f"""<div style="min-height: 1480px; padding: 40px 24px 96px">
 </div>"""
 out["Main"] = (doc("Student consent", main_body, STATIC, 1280, 1480), main_body, 1280)
 
+# ---------------------------------------------------------------- 1b. Consent on a phone
+# Onboarding is a focused flow, so no tab bar. Choices are switches in grouped lists; the one
+# main action sits in a solid dock at the bottom, where the thumb rests.
+def sw(title, text, on, ident):
+    t = f'<span class="b">{title}</span>' + (f' <span class="muted">{text}</span>' if text else "")
+    return (f'<label class="row" for="{ident}" style="align-items:flex-start;padding-top:14px;padding-bottom:14px">'
+            f'<span class="main">{t}</span><input class="switch" type="checkbox" role="switch" id="{ident}"{" checked" if on else ""}></label>')
+
+info_rows = [f'<div class="row" style="flex-direction:column;align-items:flex-start;gap:2px;padding-top:14px;padding-bottom:14px"><span class="b">{a}</span><span class="muted small">{b}</span></div>' for a, b in info]
+main_phone_body = f"""<div class="phone" style="min-height: 1520px">
+  <div class="navbar"><span class="brand" style="font-size: 20px; padding: 0 12px">SIWES Match</span><span class="small muted" style="padding: 0 12px">Step 1 of 4</span></div>
+  <div style="padding: 0 20px"><ol class="steps" style="grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px" aria-label="Sign-up steps">{"".join(f'<li{" class=\"cur\" aria-current=\"step\"" if i == 0 else ""}><span class="seg"></span><span style="position:absolute;left:-9999px">{n}</span></li>' for i, n in enumerate(["Consent", "Academic details", "Skills and evidence", "Location"]))}</ol></div>
+  <div class="ltitle" style="padding-top: 24px"><h1 style="font-size: 34px">How we use your information</h1>
+    <p class="muted" style="margin-top: 12px">We match you on your skills and evidence, <span class="mark" style="color: {FG}">not on who you know</span>.</p></div>
+  <main style="padding: 8px 16px 32px; display: flex; flex-direction: column; gap: 28px">
+    {group("What this means", info_rows)}
+    {group("Needed to continue", [sw("Use my profile for matching.", "Check whether I qualify and work out my score for placements I apply to.", True, "c-match"), sw("I am 18 or older.", "", True, "c-age")])}
+    <section>{group("Your choice", [sw("Share my phone and email", "with employers who shortlist me.", False, "c-contact"), sw("Let employers find me", "for placements I have not applied to.", False, "c-find"), sw("Count me in the pilot report", "without my name.", False, "c-report")])}<p class="small muted" style="margin: 8px 4px 0">You can change these later in your settings.</p></section>
+    <a href="#full-notice" class="link" style="align-self: flex-start; padding-left: 4px">Read the full privacy notice</a>
+  </main>
+  <div class="dock" style="margin-top: auto">
+    <button type="button" class="btn btn-primary" style="width: 100%">Agree and continue</button>
+    <a href="#not-now" class="link" style="align-self: center">Not now</a>
+  </div>
+</div>"""
+out["MainPhone"] = (doc("Student consent on a phone", main_phone_body, STATIC, 390, 1520), main_phone_body, 390)
+
 # ---------------------------------------------------------------- 2. Profile
-def dl(items, cols):
-    inner = "".join(f'<div><dt class="small muted">{a}</dt><dd class="nums" style="margin-top:4px">{b}</dd></div>' for a, b in items)
-    return f'<dl style="display:grid;grid-template-columns:repeat({cols},minmax(0,1fr));gap:24px">{inner}</dl>'
-
-def sec(title, action, inner, gap=24):
-    return (f'<section class="card" style="display:flex;flex-direction:column;gap:{gap}px">'
-            f'<div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><h2 style="font-size:22px">{title}</h2>{action}</div>{inner}</section>')
-
 skills = [("Programming fundamentals", "Advanced"), ("Back-end and API development", "Intermediate"), ("Databases and SQL", "Intermediate")]
-skillhtml = '<ul style="display:flex;flex-direction:column;gap:12px">' + "".join(
-    f'<li style="display:flex;justify-content:space-between;gap:16px"><span>{a}</span><span class="muted">{b}</span></li>' for a, b in skills) + "</ul>"
 evidence = [
     ("Oracle Certified Foundations Associate, Java", "Certificate, issued [DATE].", I_OPEN, "Not yet verified"),
     ("Hostel booking web app", "Project showing programming, back-end and databases.", I_CHECK, "Proof attached"),
 ]
-evhtml = '<ul style="display:flex;flex-direction:column;gap:12px">' + "".join(
-    f'<li class="inset" style="display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap">'
-    f'<div style="min-width:0"><div class="b">{t}</div><div class="small muted" style="margin-top:2px">{d}</div></div>'
-    f'<span class="small" style="display:flex;gap:8px;align-items:center;white-space:nowrap">{ic}{s}</span></li>' for t, d, ic, s in evidence) + "</ul>"
 todo = [(True, "Academic details"), (True, "Skills"), (True, "A project with proof"), (False, "A verified certificate"), (False, "A skill test result")]
-todohtml = '<ul style="display:flex;flex-direction:column;gap:12px">' + "".join(
-    f'<li style="display:flex;gap:12px;align-items:center"{"" if d else " class=\"muted\""}>{I_CHECK if d else I_OPEN}{t}<span class="visually-hidden" style="position:absolute;left:-9999px">{"done" if d else "not done"}</span></li>' for d, t in todo) + "</ul>"
+
+# Grouped-list rows shared by the desktop and phone profile.
+EDIT = lambda anchor: f'<a href="#{anchor}">Edit</a>'
+ADD_ROW = lambda label, anchor: f'<a class="row" href="#{anchor}" style="justify-content:flex-start;gap:12px;font-weight:700">{I_PLUS}{label}</a>'
+ACAD_ITEMS = [("School", "Amber Federal University"), ("Course", "Computer Science"), ("Level", "400 level"), ("GPA", "4.62 out of 5.00"), ("Graduating", "2028")]
+LOC_ITEMS = [("Preferred states", "Lagos"), ("Willing to relocate", "No")]
+ACAD = [kv(a, b) for a, b in ACAD_ITEMS]
+LOC = [kv(a, b) for a, b in LOC_ITEMS]
+SKILL_ROWS = [kv(a, b) for a, b in skills]
+EV_ROWS = [f'<a class="row" href="#evidence"><span class="main"><span class="b">{t}</span><br><span class="small muted">{d}</span></span>'
+           f'<span class="small" style="display:flex;gap:8px;align-items:center;white-space:nowrap">{ic}{s}{I_CHEV}</span></a>' for t, d, ic, s in evidence]
+EV_ROWS_PHONE = [f'<a class="row" href="#evidence"><span class="main"><span class="b">{t}</span><br><span class="small muted" style="display:inline-flex;gap:6px;align-items:center;margin-top:4px">{ic}{s}</span></span>{I_CHEV}</a>' for t, d, ic, s in evidence]
+TODO_ROWS = [f'<div class="row" style="justify-content:flex-start;gap:12px"{"" if d else " "}><span style="display:flex;gap:12px;align-items:center"{"" if d else " class=\"muted\""}>{I_CHECK if d else I_OPEN}{t}</span><span style="position:absolute;left:-9999px">{"done" if d else "not done"}</span></div>' for d, t in todo]
 prof_body = f"""<div style="min-height: 1480px">
   {header([("My profile", "profile"), ("Placements", "jobs"), ("Applications", "apps")], "My profile", "Adaeze Okafor")}
   <div class="page" style="display: flex; flex-direction: column; gap: 40px">
@@ -191,19 +275,15 @@ prof_body = f"""<div style="min-height: 1480px">
       <p class="muted">Employers see this when you apply. The more evidence you add, the more of your score we can work out.</p>
     </div>
     <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
-      <main style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
-        {sec("Academic details", '<a href="#edit-academic" class="link">Edit</a>', dl([("School", "Amber Federal University"), ("Course", "Computer Science"), ("Level", "400 level"), ("GPA", "4.62 out of 5.00"), ("Graduating", "2028")], 3))}
-        {sec("Skills", '<button type="button" class="btn btn-secondary">Add a skill</button>', skillhtml)}
-        {sec("Evidence", '<button type="button" class="btn btn-secondary">Add evidence</button>', evhtml)}
-        {sec("Placement location", '<a href="#edit-location" class="link">Edit</a>', dl([("Preferred states", "Lagos"), ("Willing to relocate", "No")], 2))}
+      <main style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+        {group("Academic details", ACAD, EDIT("edit-academic"))}
+        {group("Skills", SKILL_ROWS + [ADD_ROW("Add a skill", "add-skill")])}
+        {group("Evidence", EV_ROWS + [ADD_ROW("Add evidence", "add-evidence")])}
+        {group("Placement location", LOC, EDIT("edit-location"))}
       </main>
-      <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
-        <section class="card" style="display: flex; flex-direction: column; gap: 20px">
-          <div><h2 style="font-size: 22px">3 of 5 done</h2><p class="small muted" style="margin-top: 4px">Two more and employers can see your full picture.</p></div>
-          {todohtml}
-          <p class="small muted">None of these is required. Anything missing is left out of your score, never counted as zero.</p>
-        </section>
-        <section class="card" style="display: flex; flex-direction: column; gap: 16px">
+      <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+        <section>{group("3 of 5 done", TODO_ROWS)}<p class="small muted" style="margin: 8px 4px 0">None of these is required. Anything missing is left out of your score, never counted as zero.</p></section>
+        <section class="card" style="display: flex; flex-direction: column; gap: 16px; padding: 24px">
           <h2 style="font-size: 22px">Next step</h2>
           <p>Take a skill test. Test results count for 15% of most match scores.</p>
           <button type="button" class="btn btn-primary">Find a skill test</button>
@@ -214,6 +294,25 @@ prof_body = f"""<div style="min-height: 1480px">
 </div>"""
 out["StudentProfile"] = (doc("Student profile", prof_body, STATIC, 1280, 1480), prof_body, 1280)
 
+# ---------------------------------------------------------------- 2b. Profile on a phone
+prof_phone_body = f"""<div class="phone" style="min-height: 1900px">
+  <div class="ltitle" style="padding-top: 40px"><h1>My profile</h1><p class="small muted" style="margin-top: 6px">Employers see this when you apply.</p></div>
+  <main style="padding: 0 16px 32px; display: flex; flex-direction: column; gap: 28px">
+    <section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="font-size: 22px">Next step</h2>
+      <p>Take a skill test. Test results count for 15% of most match scores.</p>
+      <button type="button" class="btn btn-primary">Find a skill test</button>
+    </section>
+    {group("3 of 5 done", TODO_ROWS)}
+    {group("Academic details", [kv(a, b, "#edit-academic") for a, b in ACAD_ITEMS])}
+    {group("Skills", SKILL_ROWS + [ADD_ROW("Add a skill", "add-skill")])}
+    {group("Evidence", EV_ROWS_PHONE + [ADD_ROW("Add evidence", "add-evidence")])}
+    {group("Placement location", [kv(a, b, "#edit-location") for a, b in LOC_ITEMS])}
+  </main>
+  {tabbar([("My profile", "person"), ("Placements", "case"), ("Applications", "list"), ("Settings", "gear")], "My profile")}
+</div>"""
+out["ProfilePhone"] = (doc("Student profile on a phone", prof_phone_body, STATIC, 390, 1900), prof_phone_body, 390)
+
 # ---------------------------------------------------------------- 3. Employer editor (interactive)
 WMETA = [("course", "Course match", "How well their course fits Technology", 20),
          ("institution", "Institution rating", "The school's labs, equipment and industry links", 20),
@@ -223,6 +322,12 @@ WMETA = [("course", "Course match", "How well their course fits Technology", 20)
          ("certifications", "Certifications", "Certificates that match the skills", 10),
          ("location", "Location", "Lives in, or will move to, Lagos", 5)]
 steps5 = [("Basics", "done"), ("Skills", "done"), ("Must-have rules", "done"), ("Weights", "cur"), ("Review", "")]
+_srow = lambda text, sub="": f'<div class="row" style="flex-direction:column;align-items:flex-start;gap:2px"><span>{text}</span>{f"<span class=\"small muted\">{sub}</span>" if sub else ""}</div>'
+SUMMARY = "".join([
+    group("Basics", [_srow("Junior Software Developer Intern", "Technology placement in Lagos, 3 places.")], EDIT("edit-basics")),
+    group("Skills", [_srow('<span class="b">Required:</span> programming, back-end, databases'), _srow('<span class="b">Preferred:</span> Git, front-end')], EDIT("edit-skills")),
+    group("Must-have rules", [_srow("Course at least “adjacent” to Technology"), _srow("300 level or above"), _srow("Proof of programming")], EDIT("edit-rules")),
+])
 
 def emp_body(weight_rows, steps_html, total_html, disabled_attr):
     return f"""<div style="min-height: 1740px">
@@ -249,24 +354,9 @@ def emp_body(weight_rows, steps_html, total_html, disabled_attr):
           <button type="button" class="btn btn-primary"{disabled_attr}>Continue to review</button>
         </div>
       </main>
-      <aside class="card" style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
-        <h2 style="font-size: 22px">Your placement so far</h2>
-        <div style="display: flex; flex-direction: column; gap: 4px">
-          <div style="display: flex; justify-content: space-between; align-items: center"><h3 style="font-size: 18px; font-family: inherit">Basics</h3><a href="#edit-basics" class="link small">Edit</a></div>
-          <p>Junior Software Developer Intern</p>
-          <p class="small muted">Technology placement in Lagos, 3 places.</p>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 4px">
-          <div style="display: flex; justify-content: space-between; align-items: center"><h3 style="font-size: 18px; font-family: inherit">Skills</h3><a href="#edit-skills" class="link small">Edit</a></div>
-          <p><span class="b">Required:</span> programming, back-end, databases.</p>
-          <p><span class="b">Preferred:</span> Git, front-end.</p>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 4px">
-          <div style="display: flex; justify-content: space-between; align-items: center"><h3 style="font-size: 18px; font-family: inherit">Must-have rules</h3><a href="#edit-rules" class="link small">Edit</a></div>
-          <ul style="display: flex; flex-direction: column; gap: 4px">
-            <li>Course at least “adjacent” to Technology</li><li>300 level or above</li><li>Proof of programming</li>
-          </ul>
-        </div>
+      <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+        <h2 style="font-size: 22px; padding-left: 4px">Your placement so far</h2>
+        {SUMMARY}
       </aside>
     </div>
   </div>
@@ -401,58 +491,88 @@ ranked_body = f"""<div style="min-height: 1560px">
 out["RankedCandidates"] = (doc("Ranked candidates", ranked_body, STATIC, 1280, 1560), ranked_body, 1280)
 
 # ---------------------------------------------------------------- 4b. Mobile
-mcards = "".join(
-    f'<article class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">'
-    f'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">'
-    f'<div style="min-width:0"><div class="b">{r}. {n}</div><div class="small muted">{s}</div></div>'
-    f'<span class="nums b" style="font-size:22px">{v:.1f}%</span></div>'
-    f'<div class="bar"><i style="width:{v}%"></i></div>'
-    f'<p class="small">{re.sub(r"<[^>]+>", "", note)}</p>'
-    f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-    f'<a href="#why" class="btn btn-secondary">See why</a><button type="button" class="btn btn-secondary">Shortlist</button></div></article>'
-    for r, n, c, s, v, note in RANK[:5])
-mob_body = f"""<div style="width: 390px; min-height: 1520px; background: {BG}">
-  <header class="top" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between">
-    <span class="brand" style="font-size: 22px">SIWES Match</span>
-    <button type="button" class="btn btn-secondary" style="padding: 0 16px">Menu</button>
-  </header>
-  <main style="padding: 32px 16px 48px; display: flex; flex-direction: column; gap: 24px">
-    <div style="display: flex; flex-direction: column; gap: 8px">
-      <a href="#opps" class="small" style="align-self: flex-start">Junior Software Developer Intern</a>
-      <h1 style="font-size: 36px">Ranked candidates</h1>
-      <p class="small muted nums">8 ranked out of 11 who applied.</p>
-    </div>
-    <div style="display: grid">{seg(["Top 5", "Top 10", "All"], "Top 5").replace("display:inline-flex", "display:grid;grid-template-columns:repeat(3,1fr)")}</div>
-    {mcards}
-  </main>
+EMP_TABS = [("Dashboard", "home"), ("Placements", "case"), ("Organisation", "org"), ("Settings", "gear")]
+
+
+def cand_row(r, n, s, v, note, selected=False):
+    """One candidate in the grouped list. The whole row opens the 'See why' sheet."""
+    plain = re.sub(r"<[^>]+>", "", note)
+    return (f'<a class="row" href="#why-{n.lower()}" style="align-items:flex-start;padding-top:14px;padding-bottom:14px;gap:12px'
+            f'{";background:" + BG if selected else ""}">'
+            f'<span class="nums b" style="width:20px;flex:none">{r}</span>'
+            f'<span class="main"><span class="b">{n}</span><br><span class="small muted">{s}</span><br><span class="small">{plain}</span></span>'
+            f'<span style="display:flex;align-items:center;gap:6px;flex:none"><span class="nums b">{v:.1f}%</span>{I_CHEV}</span></a>')
+
+
+def ranked_phone_list(rows_html):
+    return f"""<div class="navbar"><a href="#opps">{I_BACK}Placements</a><button type="button">Run again</button></div>
+  <div class="ltitle"><h1>Ranked candidates</h1><p class="small muted nums" style="margin-top: 6px">Junior Software Developer Intern. 8 ranked out of 11 who applied.</p></div>
+  <main style="padding: 0 16px 32px; display: flex; flex-direction: column; gap: 20px">
+    {seg(["Top 5", "Top 10", "All"], "Top 5").replace("display:inline-flex", "display:grid;grid-template-columns:repeat(3,1fr)")}
+    <div class="group">{rows_html}</div>
+    <p class="small muted" style="padding: 0 4px">Tap a candidate to see why they rank where they do. Shortlisting unlocks their contact details.</p>
+  </main>"""
+
+
+mob_body = f"""<div class="phone" style="min-height: 1000px">
+  {ranked_phone_list("".join(cand_row(r, n, s, v, note) for r, n, c, s, v, note in RANK[:5]))}
+  {tabbar(EMP_TABS, "Placements")}
 </div>"""
-out["RankedMobile"] = (doc("Ranked candidates on a phone", mob_body, STATIC, 390, 1520), mob_body, 390)
+out["RankedMobile"] = (doc("Ranked candidates on a phone", mob_body, STATIC, 390, 1000), mob_body, 390)
+
+# ---------------------------------------------------------------- 4c. 'See why' as a bottom sheet
+sheet_parts = [f'<div class="row" style="align-items:flex-start;padding-top:12px;padding-bottom:12px">'
+               f'<span class="main">{n} <span class="muted">({w}%)</span><br><span class="small muted">{note}</span></span>'
+               f'<span class="nums b" style="flex:none">{v:.1f}{" <span class=\"muted\" style=\"font-weight:400\">low</span>" if v < 50 else ""}</span></div>'
+               for n, w, v, note in PARTS]
+sheet_body = f"""<div class="phone" style="height: 1060px">
+  {ranked_phone_list("".join(cand_row(r, n, s, v, note, r == 2) for r, n, c, s, v, note in RANK[:5]))}
+  {tabbar(EMP_TABS, "Placements")}
+  <div class="scrim" aria-hidden="true"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="grabber" aria-hidden="true"></div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 8px 0 20px">
+      <div style="padding-top: 8px"><h2 id="sheet-title">Musa</h2><p class="small muted">Rank 2. Baobab State Polytechnic.</p></div>
+      <button type="button" class="link" style="background: none; border: 0; font: inherit; font-weight: 700; padding: 0 12px; cursor: pointer">Done</button>
+    </div>
+    <div style="flex: 1 1 auto; overflow: hidden; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 16px">
+      <p style="display: flex; align-items: baseline; gap: 8px; padding-left: 4px"><span class="nums" style="font-family: Alegreya, Georgia, serif; font-weight: 700; font-size: 48px; line-height: 1">77.3%</span><span class="muted">match</span></p>
+      {group("Why this score", sheet_parts)}
+    </div>
+    <div class="dock">
+      <button type="button" class="btn btn-primary" style="width: 100%">Shortlist Musa</button>
+      <p class="small muted" style="text-align: center">Contact details and documents unlock after you shortlist.</p>
+    </div>
+  </section>
+</div>"""
+out["RankedSheet"] = (doc("Why this score, as a bottom sheet", sheet_body, STATIC, 390, 1060), sheet_body, 390)
 
 # ---------------------------------------------------------------- 5. Admin
 anav = [("Organisations", "orgs"), ("Schools and ratings", "schools"), ("Certificates", "certs"),
         ("Skills and programmes", "lists"), ("Matching settings", "settings"), ("Activity log", "log")]
-anavhtml = "".join(
-    f'<a href="#{h}"' + (f' aria-current="page" style="background:{SURF};border:1px solid {LINE};font-weight:700;color:{FG}"' if n == "Matching settings" else f' style="color:{MUTED};border:1px solid transparent"')
-    + f' class="anav">{n}</a>' for n, h in anav)
+# Sidebar as a grouped list, like a settings app on a tablet: current page in ink and bold on a tinted row.
+anavhtml = '<div class="group">' + "".join(
+    f'<a class="row" href="#{h}"' + (f' aria-current="page" style="background:{BG};font-weight:700"' if n == "Matching settings" else f' style="color:{MUTED}"')
+    + f'><span>{n}</span>{I_CHEV}</a>' for n, h in anav) + "</div>"
 dw = [("course", "Course match", 20), ("inst", "Institution rating", 20), ("acad", "Academic performance", 15),
       ("proj", "Projects and portfolio", 15), ("assess", "Assessments", 15), ("certs", "Certifications", 10), ("loc", "Location", 5)]
-dwhtml = "".join(
-    f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><label for="dw-{k}">{n}</label>'
-    f'<span style="display:flex;align-items:center;gap:8px"><input class="field" type="text" inputmode="numeric" id="dw-{k}" value="{v}"><span class="muted">%</span></span></div>'
-    for k, n, v in dw)
+
+
 def num(id_, label, val, unit):
     u = f'<span class="muted" style="width:56px">{unit}</span>' if unit else '<span style="width:56px"></span>'
-    return (f'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><label for="{id_}">{label}</label>'
+    return (f'<div class="row" style="min-height:64px"><label for="{id_}" class="main">{label}</label>'
             f'<span style="display:flex;align-items:center;gap:8px"><input class="field" type="text" inputmode="numeric" id="{id_}" value="{val}">{u}</span></div>')
+
+
+DW_ROWS = [num(f"dw-{k}", n, v, "%") for k, n, v in dw] + [
+    f'<div class="row b" role="status" style="justify-content:flex-start;gap:12px;background:{BG}">{I_CHECK}Total 100%</div>']
 bands = [("Course: core", 100), ("Course: closely related", 70), ("Course: adjacent", 40),
          ("Location: same state", 100), ("Location: same zone", 75), ("Location: will relocate", 50)]
-bandhtml = '<table class="t small"><tbody>' + "".join(f'<tr><td style="padding:10px 0">{a}</td><td class="nums b" style="padding:10px 0;text-align:right">{b}</td></tr>' for a, b in bands) + "</tbody></table>"
 ADMIN_TAG = '<span class="muted" style="font-family: Alegreya Sans, sans-serif; font-weight: 400; font-size: 18px; margin-left: 12px">Admin</span>'
 admin_body = f"""<div style="min-height: 1380px">
-  <style>.anav{{display:flex;align-items:center;min-height:48px;padding:0 16px;border-radius:10px;text-decoration:none}}</style>
   {header([], '', 'Platform admin', ADMIN_TAG)}
   <div class="page" style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
-    <nav aria-label="Admin" style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px">{anavhtml}</nav>
+    <nav aria-label="Admin" style="flex: 1 1 240px">{anavhtml}</nav>
     <main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 40px">
       <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px">
         <div style="display: flex; flex-direction: column; gap: 8px; max-width: 60ch">
@@ -462,22 +582,10 @@ admin_body = f"""<div style="min-height: 1380px">
         <button type="button" class="btn btn-primary">Save as new version</button>
       </div>
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start">
-        <section class="card" style="display: flex; flex-direction: column; gap: 16px">
-          <h2 style="font-size: 22px; margin-bottom: 8px">Default weights</h2>
-          {dwhtml}
-          <p class="inset b" role="status" style="display: flex; gap: 12px; align-items: center; margin-top: 8px">{I_CHECK}Total 100%</p>
-        </section>
-        <div style="display: flex; flex-direction: column; gap: 24px">
-          <section class="card" style="display: flex; flex-direction: column; gap: 16px">
-            <h2 style="font-size: 22px; margin-bottom: 8px">Evidence rules</h2>
-            {num("cov", "Least evidence needed to be ranked", 65, "%")}
-            {num("cert", "Score for an unverified certificate", 60, "")}
-            {num("rate", "School ratings stay valid for", 24, "months")}
-          </section>
-          <section class="card" style="display: flex; flex-direction: column; gap: 8px">
-            <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="font-size: 22px">Course and location scores</h2><a href="#edit-scores" class="link">Edit</a></div>
-            {bandhtml}
-          </section>
+        {group("Default weights", DW_ROWS)}
+        <div style="display: flex; flex-direction: column; gap: 32px">
+          {group("Evidence rules", [num("cov", "Least evidence needed to be ranked", 65, "%"), num("cert", "Score for an unverified certificate", 60, ""), num("rate", "School ratings stay valid for", 24, "months")])}
+          {group("Course and location scores", [kv(a, b) for a, b in bands], EDIT("edit-scores"))}
         </div>
       </div>
       <section style="display: flex; flex-direction: column; gap: 16px">

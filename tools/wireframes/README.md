@@ -1,7 +1,7 @@
 # Wireframes
 
-Builds the six Phase 1 wireframe screens shown on the team's design canvas.
-The screens follow [`UNVIBE.md`](../../UNVIBE.md) and use the same fonts and colour tokens as the app (`src/index.css`).
+Builds the nine Phase 1 wireframe screens (desktop and phone) shown on the team's design canvas.
+The screens follow [`UNVIBE.md`](../../UNVIBE.md), use iOS-style structure on solid surfaces (see `CLAUDE.md`), and use the same fonts and colour tokens as the app (`src/index.css`).
 
 | File | What it is |
 |---|---|

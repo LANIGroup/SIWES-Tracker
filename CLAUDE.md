@@ -26,6 +26,12 @@ This project's decisions under those rules:
 - **Accent `#0B6B4F`:** only the main action on a screen and focus rings.
 - **No shadows on cards.** Edges come from `border-line`.
 - **Scores and numbers in columns:** use the `nums` utility (tabular figures).
+- **Layout: iOS-style structure, solid surfaces.** Large page titles, grouped inset lists (rows
+  split by inset hairlines), a bottom tab bar on phones, bottom sheets for quick detail,
+  segmented controls, switches for on/off choices. **No Liquid Glass**: no translucent or
+  blurred panels, because contrast can't be guaranteed and budget phones slow down. The
+  current tab in a tab bar is ink and bold, not the accent. The wireframes in
+  `tools/wireframes/` show each pattern.
 
 Before calling UI work done, run the finish checklist at the end of `UNVIBE.md`.
 
