@@ -61,14 +61,14 @@
 "x": 2720,
 "y": 2300,
 "w": 390,
-"h": 1000,
+"h": 844,
 "title": "4b. Ranked candidates on a phone"
 },
 "RankedSheet.dc.html": {
 "x": 3190,
 "y": 2300,
 "w": 390,
-"h": 1060,
+"h": 844,
 "title": "4c. 'See why' as a bottom sheet"
 },
 "AdminSettings.dc.html": {
