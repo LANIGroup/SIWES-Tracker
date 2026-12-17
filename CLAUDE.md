@@ -32,6 +32,13 @@ This project's decisions under those rules:
   blurred panels, because contrast can't be guaranteed and budget phones slow down. The
   current tab in a tab bar is ink and bold, not the accent. The wireframes in
   `tools/wireframes/` show each pattern.
+- **One approved glass exception (phones only):** the floating tab bar is a clear-glass capsule
+  with a separate round glass search button beside it, like iOS. Nothing else is glass. Labels
+  and icons stay ink, and the glass falls back to solid white when the phone asks to reduce
+  transparency or the browser has no backdrop blur. Three tabs each: students get Profile,
+  Placements, Applications; employers get Dashboard, Placements, Organisation. Settings live
+  inside Profile or Organisation. Search is per role: students search placements, employers
+  search candidates and placements. Bottom sheets cover the tab bar while open.
 
 Before calling UI work done, run the finish checklist at the end of `UNVIBE.md`.
 

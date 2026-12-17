@@ -124,7 +124,7 @@
 "x": 3660,
 "y": 340,
 "w": 360,
-"text": "Design rules (UNVIBE.md) with iOS-style structure on solid surfaces, no glass: large titles, grouped inset lists, a bottom tab bar on phones, bottom sheets for quick detail, segmented controls, switches for on/off choices. No eyebrow labels, pills, gradients or shadows. Every text pair passes WCAG AA. Green only on the one main action; status shown with icon and words. Tap targets at least 48px.",
+"text": "Design rules (UNVIBE.md) with iOS-style structure on solid surfaces: large titles, grouped inset lists, a floating tab bar on phones, bottom sheets for quick detail, segmented controls, switches for on/off choices. No eyebrow labels, pills, gradients or shadows. Every text pair passes WCAG AA. Green only on the one main action; status shown with icon and words. Tap targets at least 48px. One approved exception: the phone tab bar is a clear-glass capsule with a separate round search button, with a solid fallback when the phone asks to reduce transparency.",
 "fill": "purple"
 },
 "n_consent": {
@@ -153,7 +153,7 @@
 "y": 3440,
 "w": 860,
 "fill": "teal",
-"text": "Phone behaviour (not drawable in a still frame): the large title shrinks into the top bar when the list scrolls. The bottom tab bar stays fixed. Tapping a candidate slides up the 'See why' sheet (4c); drag down or tap Done to close. Motion 250ms, eased, and removed when the phone asks for reduced motion."
+"text": "Phone behaviour (not drawable in a still frame): the large title shrinks into the top bar when the list scrolls. The floating glass tab bar and search button stay fixed while the list scrolls under them; an open sheet covers them. Search is per role: employers search candidates and placements, students search placements. Tapping a candidate slides up the 'See why' sheet (4c); drag down or tap Done to close. Motion 250ms, eased, and removed when the phone asks for reduced motion."
 }
 },
 "designSystems": []

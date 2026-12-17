@@ -81,10 +81,19 @@ a.row:hover{{background:{BG};color:{FG}}}
 .navbar{{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 8px}}
 .navbar a,.navbar button{{display:inline-flex;align-items:center;gap:2px;min-height:48px;min-width:48px;padding:0 8px;font:inherit;font-weight:700;color:{FG};background:none;border:0;text-decoration:none;cursor:pointer}}
 .ltitle{{padding:4px 20px 16px}} .ltitle h1{{font-size:36px}}
-.tabbar{{margin-top:auto;background:{SURF};display:grid;padding:4px 4px 20px}}
-.tabbar a{{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;font-size:14px;color:{MUTED};text-decoration:none}}
-.tabbar a[aria-current]{{color:{FG};font-weight:700}}
-.tabbar svg{{width:26px;height:26px}}
+.float-bar{{position:absolute;left:16px;right:16px;bottom:24px;display:flex;gap:10px;align-items:center;z-index:2}}
+/* Deliberate exception to UNVIBE.md, approved by the product owner: the floating tab bar and search
+   button use clear glass, like iOS. Labels are ink (not grey) to give them the best chance on any
+   background. Solid fallback for 'Reduce transparency' and for browsers without backdrop blur. */
+.glass{{background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 20px rgba(20,33,43,.14)}}
+@media (prefers-reduced-transparency: reduce){{.glass{{background:{SURF};-webkit-backdrop-filter:none;backdrop-filter:none;border-color:{LINE}}}}}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){{.glass{{background:{SURF};border-color:{LINE}}}}}
+.capsule{{flex:1 1 auto;display:grid;border-radius:999px;padding:4px}}
+.capsule a{{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;border-radius:999px;font-size:14px;color:{FG};text-decoration:none}}
+.capsule a[aria-current]{{background:rgba(20,33,43,.09);font-weight:700}}
+.capsule svg{{width:24px;height:24px}}
+.search{{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:{FG}}}
+.search svg{{width:26px;height:26px}}
 .dock{{background:{SURF};padding:16px 20px 28px;display:flex;flex-direction:column;gap:4px}}
 .scrim{{position:absolute;inset:0;background:rgba(20,33,43,.48)}}
 .sheet{{position:absolute;left:0;right:0;bottom:0;top:64px;background:{BG};border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden}}
@@ -109,16 +118,19 @@ TAB_ICONS = {
     "case": _T.format('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>'),
     "list": _T.format('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
     "org": _T.format('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4"/>'),
+    "search": _T.format('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
     "gear": _T.format('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
 }
 
 
-def tabbar(tabs, current):
-    """iOS-style bottom tab bar: icon over a label, current tab in ink and bold (the accent stays for actions)."""
+def tabbar(tabs, current, search_label):
+    """iOS 26/27-style floating tab bar: a glass capsule of tabs plus a separate round search button.
+    The current tab gets a soft pill and bold ink; the accent colour stays for actions."""
     items = "".join(
         f'<a href="#{n.lower().replace(" ", "-")}"{" aria-current=\"page\"" if n == current else ""}>{TAB_ICONS[i]}{n}</a>'
         for n, i in tabs)
-    return f'<nav class="tabbar" aria-label="Main" style="grid-template-columns:repeat({len(tabs)},1fr)">{items}</nav>'
+    return (f'<div class="float-bar"><nav class="capsule glass" aria-label="Main" style="grid-template-columns:repeat({len(tabs)},1fr)">{items}</nav>'
+            f'<a class="search glass" href="#search" aria-label="{search_label}">{TAB_ICONS["search"]}</a></div>')
 
 
 def group(title, rows, action=""):
@@ -295,9 +307,10 @@ prof_body = f"""<div style="min-height: 1480px">
 out["StudentProfile"] = (doc("Student profile", prof_body, STATIC, 1280, 1480), prof_body, 1280)
 
 # ---------------------------------------------------------------- 2b. Profile on a phone
+STUDENT_TABS = [("Profile", "person"), ("Placements", "case"), ("Applications", "list")]
 prof_phone_body = f"""<div class="phone" style="min-height: 1900px">
   <div class="ltitle" style="padding-top: 40px"><h1>My profile</h1><p class="small muted" style="margin-top: 6px">Employers see this when you apply.</p></div>
-  <main style="padding: 0 16px 32px; display: flex; flex-direction: column; gap: 28px">
+  <main style="padding: 0 16px 120px; display: flex; flex-direction: column; gap: 28px">
     <section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
       <h2 style="font-size: 22px">Next step</h2>
       <p>Take a skill test. Test results count for 15% of most match scores.</p>
@@ -309,7 +322,7 @@ prof_phone_body = f"""<div class="phone" style="min-height: 1900px">
     {group("Evidence", EV_ROWS_PHONE + [ADD_ROW("Add evidence", "add-evidence")])}
     {group("Placement location", [kv(a, b, "#edit-location") for a, b in LOC_ITEMS])}
   </main>
-  {tabbar([("My profile", "person"), ("Placements", "case"), ("Applications", "list"), ("Settings", "gear")], "My profile")}
+  {tabbar(STUDENT_TABS, "Profile", "Search placements")}
 </div>"""
 out["ProfilePhone"] = (doc("Student profile on a phone", prof_phone_body, STATIC, 390, 1900), prof_phone_body, 390)
 
@@ -491,7 +504,7 @@ ranked_body = f"""<div style="min-height: 1560px">
 out["RankedCandidates"] = (doc("Ranked candidates", ranked_body, STATIC, 1280, 1560), ranked_body, 1280)
 
 # ---------------------------------------------------------------- 4b. Mobile
-EMP_TABS = [("Dashboard", "home"), ("Placements", "case"), ("Organisation", "org"), ("Settings", "gear")]
+EMP_TABS = [("Dashboard", "home"), ("Placements", "case"), ("Organisation", "org")]
 
 
 def cand_row(r, n, s, v, note, selected=False):
@@ -514,20 +527,19 @@ def ranked_phone_list(rows_html):
   </main>"""
 
 
-mob_body = f"""<div class="phone" style="min-height: 1000px">
+mob_body = f"""<div class="phone" style="height: 844px">
   {ranked_phone_list("".join(cand_row(r, n, s, v, note) for r, n, c, s, v, note in RANK[:5]))}
-  {tabbar(EMP_TABS, "Placements")}
+  {tabbar(EMP_TABS, "Placements", "Search candidates and placements")}
 </div>"""
-out["RankedMobile"] = (doc("Ranked candidates on a phone", mob_body, STATIC, 390, 1000), mob_body, 390)
+out["RankedMobile"] = (doc("Ranked candidates on a phone", mob_body, STATIC, 390, 844), mob_body, 390)
 
 # ---------------------------------------------------------------- 4c. 'See why' as a bottom sheet
 sheet_parts = [f'<div class="row" style="align-items:flex-start;padding-top:12px;padding-bottom:12px">'
                f'<span class="main">{n} <span class="muted">({w}%)</span><br><span class="small muted">{note}</span></span>'
                f'<span class="nums b" style="flex:none">{v:.1f}{" <span class=\"muted\" style=\"font-weight:400\">low</span>" if v < 50 else ""}</span></div>'
                for n, w, v, note in PARTS]
-sheet_body = f"""<div class="phone" style="height: 1060px">
+sheet_body = f"""<div class="phone" style="height: 844px">
   {ranked_phone_list("".join(cand_row(r, n, s, v, note, r == 2) for r, n, c, s, v, note in RANK[:5]))}
-  {tabbar(EMP_TABS, "Placements")}
   <div class="scrim" aria-hidden="true"></div>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <div class="grabber" aria-hidden="true"></div>
@@ -545,7 +557,7 @@ sheet_body = f"""<div class="phone" style="height: 1060px">
     </div>
   </section>
 </div>"""
-out["RankedSheet"] = (doc("Why this score, as a bottom sheet", sheet_body, STATIC, 390, 1060), sheet_body, 390)
+out["RankedSheet"] = (doc("Why this score, as a bottom sheet", sheet_body, STATIC, 390, 844), sheet_body, 390)
 
 # ---------------------------------------------------------------- 5. Admin
 anav = [("Organisations", "orgs"), ("Schools and ratings", "schools"), ("Certificates", "certs"),
